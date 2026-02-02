@@ -1,0 +1,214 @@
+# RPA Framework Configuration with Profiles
+profiles:
+  # Профили логирования (переключаются через --log-profile)
+  logging_profiles:
+    development:
+      type: "unified"
+      level: "DEBUG"
+      console_output: true
+      file_output: true
+      log_file_path: "./var/logs/development.log"
+      max_file_size_mb: 5
+      backup_count: 3
+
+    production:
+      type: "rpa"  # Используем RPALogger который создает сессионные файлы
+      level: "INFO"
+      console_output: false  # В продакшене консоль не нужно
+      file_output: true
+      log_file_path: "./var/logs/production.log"
+      max_file_size_mb: 50
+      backup_count: 20
+      max_session_logs: 100
+
+    testing:
+      type: "file"
+      level: "WARNING"  # Только ошибки
+      console_output: false
+      file_output: true
+      log_file_path: "./var/logs/test.log"
+      max_file_size_mb: 1  # Маленькие тестовые логи
+      backup_count: 1
+
+    silent:
+      type: "console"
+      level: "ERROR"  # Только критические ошибки
+      console_output: true
+      file_output: false
+
+    verbose:
+      type: "rpa"
+      level: "DEBUG"
+      console_output: true
+      file_output: true
+      log_file_path: "./var/logs/verbose.log"
+      max_file_size_mb: 10
+      backup_count: 10
+
+# Активный профиль по умолчанию
+active_logging_profile: "development"
+
+# Общие настройки (независимые от профиля)
+general:
+  app_name: "RPA Framework"
+  version: "1.0.0"
+  debug: false
+  max_retries: 3
+  retry_delay: 5
+
+# Программы для закрытия
+applications_to_close:
+  - "notepad.exe"
+  - "excel.exe"
+  - "firefox.exe"
+  - "msedge.exe"
+  - "winword.exe"
+  - "outlook.exe"
+
+# Настройки процессов
+process:
+  timeout_seconds: 300
+  wait_between_actions: 1.0
+
+
+# Настройки логирования GUI (отдельные от RPA)
+gui_logging:
+  level: "INFO"
+  console_output: true
+  file_output: true
+  log_file_path: "./var/logs/gui.log"
+  max_file_size: 10485760  # 10 MB
+  backup_count: 5
+
+# Дополнительные настройки приложения
+additional_config:
+  active_profile: "development"  # Может отличаться от active_logging_profile
+  max_execution_time: 3600  # 1 час
+  auto_cleanup_logs: true
+  cleanup_interval: 86400  # 24 часа
+
+  # Настройки Windows
+  windows:
+    wait_timeout: 10
+    retry_count: 3
+
+  # Настройки Email
+  email:
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    use_tls: true
+
+  # База данных
+  database:
+    host: "localhost"
+    port: 5432
+    database: "rpa_db"
+    username: ""
+    password: ""
+
+# Workflow настройки
+workflows:
+  default_timeout: 300
+  max_concurrent: 5
+  storage_path: "./var/workflows/"
+  backup_enabled: true
+  backup_count: 10
+
+  # Настройки планировщика
+  scheduler:
+    enabled: true
+    check_interval: 60  # Проверка каждые 60 секунд
+    max_history: 100
+
+# Мониторинг системы
+monitoring:
+  enabled: true
+  check_interval: 60
+  alert_enabled: false
+
+  # Пороги предупреждений
+  alert_thresholds:
+    cpu: 80
+    memory: 85
+    disk: 90
+
+  # Настройки уведомлений
+  notifications:
+    email: false
+    desktop: true
+    sound: false
+
+# Настройки пользовательского интерфейса
+ui:
+  theme: "light"  # light, dark, system
+  language: "ru"  # ru, en
+  auto_refresh: true
+  refresh_interval: 5  # секунд
+
+  # Настройки окон
+  window:
+    width: 1200
+    height: 800
+    maximized: false
+
+  # Настройки вкладок
+  tabs:
+    default_tab: "dashboard"  # dashboard, logs, config, workflows, monitor
+    remember_last_tab: true
+
+  # Настройки таблиц
+  tables:
+    rows_per_page: 50
+    auto_resize_columns: true
+    alternating_row_colors: true
+
+# Настройки безопасности
+security:
+  audit_logging: true
+  session_timeout: 1800  # 30 минут
+  max_login_attempts: 3
+  password_min_length: 8
+
+  # Шифрование (если нужно)
+  encryption:
+    enabled: false
+    algorithm: "AES"
+
+# Пути и директории
+paths:
+  logs: "./var/logs/"
+  configs: "./configs/"
+  workflows: "./var/workflows/"
+  temp: "./var/temp/"
+  exports: "./var/exports/"
+
+  # Резервные копии
+  backups:
+    enabled: true
+    path: "./var/backups/"
+    max_count: 30
+    interval: "daily"  # daily, weekly, monthly
+
+# Интеграции (опциональные)
+integrations:
+  # Telegram бот
+  telegram:
+    enabled: false
+    bot_token: ""
+    chat_id: ""
+
+  # Slack
+  slack:
+    enabled: false
+    webhook_url: ""
+
+  # Webhooks
+  webhooks:
+    enabled: false
+    urls: []
+
+# Экспериментальные функции (можно отключить)
+experimental:
+  ai_assistant: false
+  voice_commands: false
+  auto_optimization: false

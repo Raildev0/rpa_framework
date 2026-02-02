@@ -1,0 +1,33 @@
+# Конфигурация для продакшена
+
+active_logging_profile: "production"
+
+general:
+  debug: false
+  max_retries: 3
+
+gui_logging:
+  level: "WARNING"  # В продакшене только предупреждения и ошибки
+  console_output: false  # В консоль ничего не выводим
+
+additional_config:
+  active_profile: "production"
+  max_execution_time: 7200  # 2 часа
+
+workflows:
+  default_timeout: 600  # 10 минут
+  max_concurrent: 10
+
+monitoring:
+  alert_enabled: true
+
+ui:
+  theme: "system"
+  auto_refresh: false  # В продакшене автообновление может мешать
+
+security:
+  session_timeout: 900  # 15 минут для продакшена
+
+paths:
+  backups:
+    max_count: 90  # Храним 90 дней бэкапов

@@ -1,0 +1,20 @@
+[
+  {
+    "timestamp": "2026-01-29T17:10:49.080632",
+    "action_type": "login",
+    "module": "MainWindow",
+    "user": "system",
+    "details": "Запуск GUI, сессия: 936c6a24-2438-4a2a-b379-36db7174e16c",
+    "ip_address": "127.0.0.1",
+    "session_id": "936c6a24-2438-4a2a-b379-36db7174e16c"
+  },
+  {
+    "timestamp": "2026-01-29T17:18:30.042887",
+    "action_type": "logout",
+    "module": "MainWindow",
+    "user": "system",
+    "details": "Закрытие GUI",
+    "ip_address": "127.0.0.1",
+    "session_id": "936c6a24-2438-4a2a-b379-36db7174e16c"
+  }
+]

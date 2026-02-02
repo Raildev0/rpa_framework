@@ -1,0 +1,19 @@
+# Конфигурация для разработки (наследует основную)
+
+# Переопределяем только те настройки, которые отличаются для разработки
+active_logging_profile: "development"
+
+general:
+  debug: true
+  max_retries: 5
+
+gui_logging:
+  level: "DEBUG"
+  console_output: true
+
+additional_config:
+  active_profile: "development"
+
+ui:
+  theme: "light"
+  refresh_interval: 2  # Чаще обновляем в разработке

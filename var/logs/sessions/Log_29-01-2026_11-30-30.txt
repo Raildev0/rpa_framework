@@ -1,0 +1,65 @@
+[INFO][29-01-2026_11-30-30][RPA_Logger]: ================================================================================
+[INFO][29-01-2026_11-30-30][RPA_Logger]: RPA Framework Session Log
+[INFO][29-01-2026_11-30-30][RPA_Logger]: Session Started: 29-01-2026 11:30:30
+[INFO][29-01-2026_11-30-30][RPA_Logger]: Log File: var\logs\sessions\Log_29-01-2026_11-30-30.txt
+[INFO][29-01-2026_11-30-30][RPA_Logger]: Log Level: INFO
+[INFO][29-01-2026_11-30-30][RPA_Logger]: Sessions Directory: var\logs\sessions
+[INFO][29-01-2026_11-30-30][RPA_Logger]: Archive Directory: var\logs\archive
+[INFO][29-01-2026_11-30-30][RPA_Logger]: ================================================================================
+[INFO][29-01-2026_11-30-30][RPA_Logger]: 
+[INFO][29-01-2026_11-30-30][RPA_Main]: Запуск RPA Framework v1.0.0
+[INFO][29-01-2026_11-30-30][RPA_Main]: Подготовка рабочего окружения...
+[INFO][29-01-2026_11-30-30][OrchestrationService]: Подготовка окружения. Приложения для закрытия: ['notepad.exe', 'excel.exe', 'firefox.exe', 'msedge.exe', 'winword.exe', 'outlook.exe']
+[INFO][29-01-2026_11-30-30][ProcessManager]: Попытка закрыть процесс: notepad.exe
+[WARNING][29-01-2026_11-30-31][ProcessManager]: Процесс notepad.exe не найден
+[INFO][29-01-2026_11-30-31][ProcessManager]: Попытка закрыть процесс: excel.exe
+[WARNING][29-01-2026_11-30-31][ProcessManager]: Процесс excel.exe не найден
+[INFO][29-01-2026_11-30-32][ProcessManager]: Попытка закрыть процесс: firefox.exe
+[WARNING][29-01-2026_11-30-32][ProcessManager]: Процесс firefox.exe не найден
+[INFO][29-01-2026_11-30-32][ProcessManager]: Попытка закрыть процесс: msedge.exe
+[WARNING][29-01-2026_11-30-32][ProcessManager]: Процесс msedge.exe не найден
+[INFO][29-01-2026_11-30-33][ProcessManager]: Попытка закрыть процесс: winword.exe
+[WARNING][29-01-2026_11-30-33][ProcessManager]: Процесс winword.exe не найден
+[INFO][29-01-2026_11-30-33][ProcessManager]: Попытка закрыть процесс: outlook.exe
+[WARNING][29-01-2026_11-30-33][ProcessManager]: Процесс outlook.exe не найден
+[WARNING][29-01-2026_11-30-34][OrchestrationService]: Не удалось закрыть приложение notepad.exe
+[WARNING][29-01-2026_11-30-34][OrchestrationService]: Не удалось закрыть приложение excel.exe
+[WARNING][29-01-2026_11-30-34][OrchestrationService]: Не удалось закрыть приложение firefox.exe
+[WARNING][29-01-2026_11-30-34][OrchestrationService]: Не удалось закрыть приложение msedge.exe
+[WARNING][29-01-2026_11-30-34][OrchestrationService]: Не удалось закрыть приложение winword.exe
+[WARNING][29-01-2026_11-30-34][OrchestrationService]: Не удалось закрыть приложение outlook.exe
+[INFO][29-01-2026_11-30-34][RPA_Main]: Закрыто приложений: 0/6
+[INFO][29-01-2026_11-30-34][RPA_Main]: Выполнение основной логики...
+[INFO][29-01-2026_11-30-34][RPA_Main]: Найдено запущенных процессов: 220
+[INFO][29-01-2026_11-30-34][RPA_Main]: Очистка рабочего окружения...
+[INFO][29-01-2026_11-30-34][OrchestrationService]: Очистка окружения
+[INFO][29-01-2026_11-30-34][OrchestrationService]: Подготовка окружения. Приложения для закрытия: ['notepad.exe', 'excel.exe', 'firefox.exe', 'msedge.exe', 'winword.exe', 'outlook.exe']
+[INFO][29-01-2026_11-30-34][ProcessManager]: Попытка закрыть процесс: notepad.exe
+[WARNING][29-01-2026_11-30-34][ProcessManager]: Процесс notepad.exe не найден
+[INFO][29-01-2026_11-30-34][ProcessManager]: Попытка закрыть процесс: excel.exe
+[WARNING][29-01-2026_11-30-34][ProcessManager]: Процесс excel.exe не найден
+[INFO][29-01-2026_11-30-35][ProcessManager]: Попытка закрыть процесс: firefox.exe
+[WARNING][29-01-2026_11-30-35][ProcessManager]: Процесс firefox.exe не найден
+[INFO][29-01-2026_11-30-35][ProcessManager]: Попытка закрыть процесс: msedge.exe
+[WARNING][29-01-2026_11-30-35][ProcessManager]: Процесс msedge.exe не найден
+[INFO][29-01-2026_11-30-36][ProcessManager]: Попытка закрыть процесс: winword.exe
+[WARNING][29-01-2026_11-30-36][ProcessManager]: Процесс winword.exe не найден
+[INFO][29-01-2026_11-30-36][ProcessManager]: Попытка закрыть процесс: outlook.exe
+[WARNING][29-01-2026_11-30-36][ProcessManager]: Процесс outlook.exe не найден
+[WARNING][29-01-2026_11-30-37][OrchestrationService]: Не удалось закрыть приложение notepad.exe
+[WARNING][29-01-2026_11-30-37][OrchestrationService]: Не удалось закрыть приложение excel.exe
+[WARNING][29-01-2026_11-30-37][OrchestrationService]: Не удалось закрыть приложение firefox.exe
+[WARNING][29-01-2026_11-30-37][OrchestrationService]: Не удалось закрыть приложение msedge.exe
+[WARNING][29-01-2026_11-30-37][OrchestrationService]: Не удалось закрыть приложение winword.exe
+[WARNING][29-01-2026_11-30-37][OrchestrationService]: Не удалось закрыть приложение outlook.exe
+[INFO][29-01-2026_11-30-37][RPA_Main]: Закрыто приложений: 0/6
+[INFO][29-01-2026_11-30-37][RPA_Summary]: ============================================================
+[INFO][29-01-2026_11-30-37][RPA_Summary]: RPA Framework завершил работу успешно!
+[INFO][29-01-2026_11-30-37][RPA_Summary]: Лог файл: var\logs\sessions\Log_29-01-2026_11-30-30.txt
+[INFO][29-01-2026_11-30-37][RPA_Summary]: ============================================================
+[INFO][29-01-2026_11-30-37][RPA_Summary]: Статистика логов:
+[INFO][29-01-2026_11-30-37][RPA_Summary]:   Текущая сессия: var\logs\sessions\Log_29-01-2026_11-30-30.txt
+[INFO][29-01-2026_11-30-37][RPA_Summary]:   Всего записей в памяти: 55
+[INFO][29-01-2026_11-30-37][RPA_Summary]:   Файлов в sessions: 6
+[INFO][29-01-2026_11-30-37][RPA_Summary]:   Файлов в archive: 3
+[INFO][29-01-2026_11-30-37][RPA_Main]: RPA Framework завершил работу успешно

@@ -1,0 +1,24 @@
+2026-01-29 12:16:07 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс notepad.exe не найден
+2026-01-29 12:16:07 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс excel.exe не найден
+2026-01-29 12:16:08 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс firefox.exe не найден
+2026-01-29 12:16:08 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс msedge.exe не найден
+2026-01-29 12:16:09 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс winword.exe не найден
+2026-01-29 12:16:09 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс outlook.exe не найден
+2026-01-29 12:16:10 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение notepad.exe
+2026-01-29 12:16:10 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение excel.exe
+2026-01-29 12:16:10 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение firefox.exe
+2026-01-29 12:16:10 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение msedge.exe
+2026-01-29 12:16:10 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение winword.exe
+2026-01-29 12:16:10 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение outlook.exe
+2026-01-29 12:16:10 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс notepad.exe не найден
+2026-01-29 12:16:10 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс excel.exe не найден
+2026-01-29 12:16:11 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс firefox.exe не найден
+2026-01-29 12:16:11 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс msedge.exe не найден
+2026-01-29 12:16:12 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс winword.exe не найден
+2026-01-29 12:16:12 - rpa_file_logger_2180860897200 - WARNING - [ProcessManager] Процесс outlook.exe не найден
+2026-01-29 12:16:13 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение notepad.exe
+2026-01-29 12:16:13 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение excel.exe
+2026-01-29 12:16:13 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение firefox.exe
+2026-01-29 12:16:13 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение msedge.exe
+2026-01-29 12:16:13 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение winword.exe
+2026-01-29 12:16:13 - rpa_file_logger_2180860897200 - WARNING - [OrchestrationService] Не удалось закрыть приложение outlook.exe

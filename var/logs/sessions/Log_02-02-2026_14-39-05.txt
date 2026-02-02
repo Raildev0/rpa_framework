@@ -1,0 +1,64 @@
+[INFO][02-02-2026_14-39-05][RPA_Logger]: ================================================================================
+[INFO][02-02-2026_14-39-05][RPA_Logger]: RPA Framework Session Log (UnifiedLogger)
+[INFO][02-02-2026_14-39-05][RPA_Logger]: Session Started: 02-02-2026 14:39:05
+[INFO][02-02-2026_14-39-05][RPA_Logger]: Log File: var\logs\sessions\Log_02-02-2026_14-39-05.txt
+[INFO][02-02-2026_14-39-05][RPA_Logger]: Log Level: DEBUG
+[INFO][02-02-2026_14-39-05][RPA_Logger]: ================================================================================
+[INFO][02-02-2026_14-39-05][RPA_Logger]: 
+[INFO][02-02-2026_14-39-05][RPA_Main]: Запуск RPA Framework v1.0.0 (Профиль: development)
+[INFO][02-02-2026_14-39-05][RPA_Main]: Подготовка рабочего окружения...
+[INFO][02-02-2026_14-39-05][OrchestrationService]: Подготовка окружения. Приложения для закрытия: ['notepad.exe', 'excel.exe', 'firefox.exe', 'msedge.exe', 'winword.exe', 'outlook.exe']
+[INFO][02-02-2026_14-39-05][ProcessManager]: Попытка закрыть процесс: notepad.exe
+[WARNING][02-02-2026_14-39-06][ProcessManager]: Процесс notepad.exe не найден
+[INFO][02-02-2026_14-39-06][ProcessManager]: Попытка закрыть процесс: excel.exe
+[WARNING][02-02-2026_14-39-06][ProcessManager]: Процесс excel.exe не найден
+[INFO][02-02-2026_14-39-07][ProcessManager]: Попытка закрыть процесс: firefox.exe
+[WARNING][02-02-2026_14-39-07][ProcessManager]: Процесс firefox.exe не найден
+[INFO][02-02-2026_14-39-07][ProcessManager]: Попытка закрыть процесс: msedge.exe
+[INFO][02-02-2026_14-39-07][ProcessManager]: Закрыто 4 процессов msedge.exe
+[INFO][02-02-2026_14-39-08][ProcessManager]: Попытка закрыть процесс: winword.exe
+[WARNING][02-02-2026_14-39-08][ProcessManager]: Процесс winword.exe не найден
+[INFO][02-02-2026_14-39-08][ProcessManager]: Попытка закрыть процесс: outlook.exe
+[WARNING][02-02-2026_14-39-08][ProcessManager]: Процесс outlook.exe не найден
+[WARNING][02-02-2026_14-39-09][OrchestrationService]: Не удалось закрыть приложение notepad.exe
+[WARNING][02-02-2026_14-39-09][OrchestrationService]: Не удалось закрыть приложение excel.exe
+[WARNING][02-02-2026_14-39-09][OrchestrationService]: Не удалось закрыть приложение firefox.exe
+[INFO][02-02-2026_14-39-09][OrchestrationService]: Приложение msedge.exe успешно закрыто
+[WARNING][02-02-2026_14-39-09][OrchestrationService]: Не удалось закрыть приложение winword.exe
+[WARNING][02-02-2026_14-39-09][OrchestrationService]: Не удалось закрыть приложение outlook.exe
+[INFO][02-02-2026_14-39-09][RPA_Main]: Закрыто приложений: 1/6
+[INFO][02-02-2026_14-39-09][RPA_Main]: Выполнение основной логики...
+[INFO][02-02-2026_14-39-09][RPA_Main]: Найдено запущенных процессов: 218
+[DEBUG][02-02-2026_14-39-09][RPA_Main]: Процесс 1: System Idle Process (PID: 0)
+[DEBUG][02-02-2026_14-39-09][RPA_Main]: Процесс 2: System (PID: 4)
+[DEBUG][02-02-2026_14-39-09][RPA_Main]: Процесс 3: Registry (PID: 172)
+[DEBUG][02-02-2026_14-39-09][RPA_Main]: Процесс 4: dllhost.exe (PID: 508)
+[DEBUG][02-02-2026_14-39-09][RPA_Main]: Процесс 5: smss.exe (PID: 596)
+[INFO][02-02-2026_14-39-09][RPA_Main]: Очистка рабочего окружения...
+[INFO][02-02-2026_14-39-09][OrchestrationService]: Очистка окружения
+[INFO][02-02-2026_14-39-09][OrchestrationService]: Подготовка окружения. Приложения для закрытия: ['notepad.exe', 'excel.exe', 'firefox.exe', 'msedge.exe', 'winword.exe', 'outlook.exe']
+[INFO][02-02-2026_14-39-09][ProcessManager]: Попытка закрыть процесс: notepad.exe
+[WARNING][02-02-2026_14-39-09][ProcessManager]: Процесс notepad.exe не найден
+[INFO][02-02-2026_14-39-10][ProcessManager]: Попытка закрыть процесс: excel.exe
+[WARNING][02-02-2026_14-39-10][ProcessManager]: Процесс excel.exe не найден
+[INFO][02-02-2026_14-39-10][ProcessManager]: Попытка закрыть процесс: firefox.exe
+[WARNING][02-02-2026_14-39-10][ProcessManager]: Процесс firefox.exe не найден
+[INFO][02-02-2026_14-39-11][ProcessManager]: Попытка закрыть процесс: msedge.exe
+[WARNING][02-02-2026_14-39-11][ProcessManager]: Процесс msedge.exe не найден
+[INFO][02-02-2026_14-39-11][ProcessManager]: Попытка закрыть процесс: winword.exe
+[WARNING][02-02-2026_14-39-11][ProcessManager]: Процесс winword.exe не найден
+[INFO][02-02-2026_14-39-12][ProcessManager]: Попытка закрыть процесс: outlook.exe
+[WARNING][02-02-2026_14-39-12][ProcessManager]: Процесс outlook.exe не найден
+[WARNING][02-02-2026_14-39-12][OrchestrationService]: Не удалось закрыть приложение notepad.exe
+[WARNING][02-02-2026_14-39-12][OrchestrationService]: Не удалось закрыть приложение excel.exe
+[WARNING][02-02-2026_14-39-12][OrchestrationService]: Не удалось закрыть приложение firefox.exe
+[WARNING][02-02-2026_14-39-12][OrchestrationService]: Не удалось закрыть приложение msedge.exe
+[WARNING][02-02-2026_14-39-12][OrchestrationService]: Не удалось закрыть приложение winword.exe
+[WARNING][02-02-2026_14-39-12][OrchestrationService]: Не удалось закрыть приложение outlook.exe
+[INFO][02-02-2026_14-39-12][RPA_Main]: Закрыто приложений: 0/6
+[INFO][02-02-2026_14-39-12][RPA_Summary]: ============================================================
+[INFO][02-02-2026_14-39-12][RPA_Summary]: RPA Framework завершил работу успешно!
+[INFO][02-02-2026_14-39-12][RPA_Summary]: Профиль: development
+[INFO][02-02-2026_14-39-12][RPA_Summary]: Лог файл: var\logs\sessions\Log_02-02-2026_14-39-05.txt
+[INFO][02-02-2026_14-39-12][RPA_Summary]: ============================================================
+[INFO][02-02-2026_14-39-12][RPA_Main]: RPA Framework завершил работу успешно
