@@ -1,143 +1,95 @@
-"""
-Главное окно RPA Framework GUI
-"""
-
+# presentation/gui/main_window.py
 import sys
 import os
-import uuid
-from pathlib import Path
 from datetime import datetime
-
-from PyQt5.QtWidgets import (
-    QMainWindow, QTabWidget, QWidget, QVBoxLayout, QHBoxLayout,
-    QPushButton, QLabel, QStatusBar, QMessageBox, QApplication,
-    QMenuBar, QMenu, QAction, QFileDialog, QSystemTrayIcon, QStyle,
-    QTextEdit, QComboBox, QSplitter
+from PyQt6.QtWidgets import (
+    QMainWindow, QApplication, QWidget, QVBoxLayout,
+    QHBoxLayout, QPushButton, QTextEdit, QTabWidget,
+    QGroupBox, QLabel, QStatusBar, QSplitter, QTableWidget,
+    QTableWidgetItem, QHeaderView, QMessageBox, QFileDialog
 )
-from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtGui import QIcon, QFont, QColor
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal, QThread
+from PyQt6.QtGui import QFont, QTextCursor, QColor, QAction
 
-# Добавляем путь к проекту
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
 
-try:
-    from core.config.config_loader import ConfigLoader
-    from core.config.settings import Settings
-    from infrastructure.services.logging import LoggerFactory
+# Временный логгер для тестирования
+class TempLogger:
+    def __init__(self):
+        self.log_file = 'var/logs/rpa_gui.log'
+        os.makedirs(os.path.dirname(self.log_file), exist_ok=True)
 
-    from presentation.gui.widgets.dashboard import DashboardWidget
-    from presentation.gui.widgets.log_viewer import LogViewerWidget
-    from presentation.gui.widgets.config_editor import ConfigEditorWidget
-    from presentation.gui.widgets.workflow_manager import WorkflowManagerWidget
-    from presentation.gui.widgets.system_monitor import SystemMonitorWidget
+    def info(self, message, user_action=None):
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        log_msg = f"{timestamp} - INFO - {message}\n"
+        if user_action:
+            log_msg = f"{timestamp} - INFO - [USER ACTION] {user_action}: {message}\n"
 
-    # Пробуем импортировать аудит-логирование
-    try:
-        from presentation.gui.audit_logger import audit_logger, ActionType, log_action
-        AUDIT_ENABLED = True
-        print("✅ Аудит-логирование включено")
-    except ImportError:
-        print("⚠️  Аудит-логирование недоступно")
-        AUDIT_ENABLED = False
+        with open(self.log_file, 'a', encoding='utf-8') as f:
+            f.write(log_msg)
+        print(log_msg.strip())
 
-        # Заглушки
-        class ActionType:
-            LOGIN = "login"
-            LOGOUT = "logout"
-            BUTTON_CLICK = "button_click"
-            TAB_CHANGE = "tab_change"
-            WORKFLOW_RUN = "workflow_run"
-            WORKFLOW_STOP = "workflow_stop"
-            ERROR = "error"
-            INFO = "info"
 
-        class DummyLogger:
-            def log_action(self, **kwargs):
-                pass
+# Используем временный логгер
+logger = TempLogger()
 
-        audit_logger = DummyLogger()
 
-        def log_action(action_type=None, module=""):
-            def decorator(func):
-                return func
-            return decorator
+class LogDisplayWidget(QTextEdit):
+    """Виджет для отображения логов в реальном времени"""
 
-except ImportError as e:
-    print(f"⚠️  Ошибка импорта: {e}")
-    # Создаем заглушки для тестирования
-    class ConfigLoader:
-        def load_config(self, path):
-            class Config:
-                def __init__(self):
-                    self.version = "1.0.0"
-                    self.logging = type('obj', (object,), {'level': 'INFO'})()
-                    self.additional_config = type('obj', (object,), {'active_profile': 'development'})()
-            return Config()
+    COLOR_MAP = {
+        'INFO': QColor(0, 0, 0),  # Черный
+        'WARNING': QColor(255, 165, 0),  # Оранжевый
+        'ERROR': QColor(255, 0, 0),  # Красный
+        'DEBUG': QColor(0, 128, 0),  # Зеленый
+    }
 
-    class Settings:
-        @staticmethod
-        def ensure_directories():
-            pass
+    def __init__(self):
+        super().__init__()
+        self.setReadOnly(True)
+        self.setFont(QFont("Consolas", 10))
+        self.setLineWrapMode(QTextEdit.LineWrapMode.NoWrap)
 
-    class LoggerFactory:
-        @staticmethod
-        def create_logger(config):
-            class Logger:
-                def info(self, msg, module=""):
-                    print(f"[INFO][{module}] {msg}")
-                def error(self, msg, module=""):
-                    print(f"[ERROR][{module}] {msg}")
-                def warning(self, msg, module=""):
-                    print(f"[WARNING][{module}] {msg}")
-            return Logger()
+    def add_log(self, level, message):
+        """Добавляет запись лога с цветовым форматированием"""
+        timestamp = datetime.now().strftime("%H:%M:%S")
+        color = self.COLOR_MAP.get(level, QColor(0, 0, 0))
 
-    # Заглушки для виджетов
-    class DashboardWidget(QWidget):
-        def __init__(self, config, logger):
-            super().__init__()
-            self.logger = logger
-            layout = QVBoxLayout()
-            label = QLabel("Dashboard Widget")
-            layout.addWidget(label)
-            self.setLayout(layout)
+        # Форматируем текст
+        self.setTextColor(color)
+        self.append(f"[{timestamp}] [{level}] {message}")
 
-    class LogViewerWidget(QWidget):
-        def __init__(self, logger):
-            super().__init__()
-            self.logger = logger
+        # Автопрокрутка
+        cursor = self.textCursor()
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        self.setTextCursor(cursor)
 
-    class ConfigEditorWidget(QWidget):
-        def __init__(self, config, logger):
-            super().__init__()
-            self.logger = logger
 
-    class WorkflowManagerWidget(QWidget):
-        def __init__(self, logger):
-            super().__init__()
-            self.logger = logger
+class WorkerThread(QThread):
+    """Поток для выполнения RPA задач без блокировки GUI"""
 
-    class SystemMonitorWidget(QWidget):
-        def __init__(self, logger):
-            super().__init__()
-            self.logger = logger
+    finished = pyqtSignal(str, bool)  # message, success
 
-    # Заглушки для аудита
-    AUDIT_ENABLED = False
-    class ActionType:
-        LOGIN = "login"
-        LOGOUT = "logout"
+    def __init__(self, workflow_name):
+        super().__init__()
+        self.workflow_name = workflow_name
 
-    class DummyLogger:
-        def log_action(self, **kwargs):
-            pass
+    def run(self):
+        """Здесь будет выполняться RPA workflow"""
+        try:
+            logger.info(f"Начало выполнения workflow: {self.workflow_name}",
+                        user_action=f"Запуск {self.workflow_name}")
 
-    audit_logger = DummyLogger()
+            # Имитация работы
+            import time
+            for i in range(5):
+                time.sleep(0.5)
+                logger.info(f"Шаг {i + 1}/5 workflow {self.workflow_name}")
 
-    def log_action(action_type=None, module=""):
-        def decorator(func):
-            return func
-        return decorator
+            self.finished.emit(f"Workflow '{self.workflow_name}' выполнен успешно", True)
+
+        except Exception as e:
+            logger.info(f"Ошибка в workflow {self.workflow_name}: {str(e)}")
+            self.finished.emit(f"Ошибка: {str(e)}", False)
 
 
 class RPAMainWindow(QMainWindow):
@@ -145,415 +97,331 @@ class RPAMainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
+        self.worker_thread = None
+        self.log_widget = None
+        self.setup_ui()
+        self.setup_menu()
 
-        # Генерируем ID сессии для логирования
-        self.session_id = str(uuid.uuid4())
+        # Запускаем мониторинг логов
+        self.setup_log_monitor()
 
-        # Инициализация системы
-        self._init_system()
+        logger.info("Инициализация RPA GUI", user_action="Запуск приложения")
 
-        # Логируем запуск GUI
-        if AUDIT_ENABLED:
-            audit_logger.log_action(
-                action_type=ActionType.LOGIN,
-                module="MainWindow",
-                details=f"Запуск GUI, сессия: {self.session_id}",
-                session_id=self.session_id
-            )
+    def setup_ui(self):
+        """Настройка интерфейса"""
+        self.setWindowTitle("RPA Framework - Professional Edition")
+        self.setGeometry(100, 100, 1400, 800)
 
-        # Настройка окна
-        self._setup_window()
+        # Центральный виджет
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
 
-        # Создание виджетов
-        self._create_widgets()
+        # Основной layout
+        main_layout = QHBoxLayout(central_widget)
 
-        # Настройка меню и тулбара
-        self._setup_menu()
-        self._setup_toolbar()
+        # Сплиттер для разделения панелей
+        splitter = QSplitter(Qt.Orientation.Horizontal)
 
-        # Настройка статусбара
-        self._setup_statusbar()
+        # 1. Левая панель - управление
+        left_panel = self.create_control_panel()
+        splitter.addWidget(left_panel)
 
-        # Таймеры для обновления
-        self._setup_timers()
+        # 2. Правая панель - логи и мониторинг
+        right_panel = self.create_log_panel()
+        splitter.addWidget(right_panel)
 
-        # Применяем стили
-        self._apply_styles()
+        # Устанавливаем пропорции
+        splitter.setSizes([300, 1100])
 
-        self.logger.info("GUI инициализирован", "RPA_GUI")
+        main_layout.addWidget(splitter)
 
-    def _init_system(self):
-        """Инициализация системы"""
-        try:
-            # Создание директорий
-            Settings.ensure_directories()
+        # Статус бар
+        self.status_bar = QStatusBar()
+        self.setStatusBar(self.status_bar)
+        self.status_bar.showMessage("Готов к работе")
 
-            # Загрузка конфигурации
-            self.config_loader = ConfigLoader()
-            config_file = str(Settings.DEFAULT_CONFIG_FILE)
+    def create_control_panel(self):
+        """Создает панель управления"""
+        panel = QWidget()
+        layout = QVBoxLayout(panel)
 
-            if not os.path.exists(config_file):
-                config_file = 'configs/config.yaml'
+        # Группа Workflows
+        wf_group = QGroupBox("Доступные Workflows")
+        wf_layout = QVBoxLayout()
 
-            self.config = self.config_loader.load_config(config_file)
+        workflows = [
+            ("📄 Обработка документов", "document_processing"),
+            ("🌐 Веб-скрапинг", "web_scraping"),
+            ("📊 Excel отчеты", "excel_reports"),
+            ("🔄 Интеграция с 1С", "1c_integration"),
+            ("📧 Email рассылка", "email_sending")
+        ]
 
-            # Создание логгера для GUI
-            logger_config = {
-                'type': 'console',
-                'level': 'INFO',
-                'console_output': False,
-                'file_output': True,
-                'log_file_path': './var/logs/gui.log'
-            }
+        for wf_name, wf_id in workflows:
+            btn = QPushButton(wf_name)
+            btn.setObjectName(wf_id)
+            btn.clicked.connect(lambda checked, id=wf_id: self.run_workflow(id))
+            wf_layout.addWidget(btn)
 
-            self.logger = LoggerFactory.create_logger(logger_config)
+        wf_group.setLayout(wf_layout)
+        layout.addWidget(wf_group)
 
-        except Exception as e:
-            print(f"⚠️  Ошибка инициализации: {e}")
-            # Создаем минимальную конфигурацию
-            class MinimalConfig:
-                def __init__(self):
-                    self.version = "1.0.0"
-                    self.logging = type('obj', (object,), {'level': 'INFO'})()
-                    self.additional_config = type('obj', (object,), {'active_profile': 'development'})()
+        # Группа инструментов
+        tools_group = QGroupBox("Инструменты")
+        tools_layout = QVBoxLayout()
 
-            self.config = MinimalConfig()
+        tools = [
+            ("⚙️ Настройки", self.open_settings),
+            ("📈 Мониторинг", self.open_monitoring),
+            ("🧹 Очистить логи", self.clear_logs),
+            ("📤 Экспорт логов", self.export_logs)
+        ]
 
-            # Простой логгер
-            class SimpleLogger:
-                def info(self, msg, module=""):
-                    print(f"[INFO][{module}] {msg}")
-                def error(self, msg, module=""):
-                    print(f"[ERROR][{module}] {msg}")
-                def warning(self, msg, module=""):
-                    print(f"[WARNING][{module}] {msg}")
+        for tool_name, callback in tools:
+            btn = QPushButton(tool_name)
+            btn.clicked.connect(callback)
+            tools_layout.addWidget(btn)
 
-            self.logger = SimpleLogger()
+        tools_group.setLayout(tools_layout)
+        layout.addWidget(tools_group)
 
-    def _setup_window(self):
-        """Настройка окна"""
-        self.setWindowTitle(f"RPA Framework v{self.config.version}")
-        self.setGeometry(100, 100, 1200, 800)
+        layout.addStretch()
+        return panel
 
-        # Центрируем окно
-        screen_geometry = QApplication.desktop().screenGeometry()
-        x = (screen_geometry.width() - self.width()) // 2
-        y = (screen_geometry.height() - self.height()) // 2
-        self.move(x, y)
+    def create_log_panel(self):
+        """Создает панель с логами и мониторингом"""
+        panel = QWidget()
+        layout = QVBoxLayout(panel)
 
-        # Иконка приложения
-        self.setWindowIcon(self.style().standardIcon(QStyle.SP_ComputerIcon))
+        # Табы
+        tabs = QTabWidget()
 
-    def _create_widgets(self):
-        """Создание виджетов"""
-        # Создаем центральный виджет с вкладками
-        self.tab_widget = QTabWidget()
+        # 1. Вкладка логов
+        log_tab = QWidget()
+        log_layout = QVBoxLayout(log_tab)
 
-        # Вкладка 1: Дашборд
-        self.dashboard_widget = DashboardWidget(self.config, self.logger)
-        self.tab_widget.addTab(self.dashboard_widget, "📊 Дашборд")
+        self.log_widget = LogDisplayWidget()
+        log_layout.addWidget(self.log_widget)
 
-        # Вкладка 2: Логи
-        self.log_viewer_widget = LogViewerWidget(self.logger)
-        self.tab_widget.addTab(self.log_viewer_widget, "📝 Логи")
+        # Кнопки управления логами
+        log_buttons = QHBoxLayout()
+        btn_pause = QPushButton("Пауза")
+        btn_pause.clicked.connect(self.toggle_log_pause)
+        log_buttons.addWidget(btn_pause)
 
-        # Вкладка 3: Конфигурация
-        self.config_editor_widget = ConfigEditorWidget(self.config, self.logger)
-        self.tab_widget.addTab(self.config_editor_widget, "⚙️ Конфигурация")
+        log_layout.addLayout(log_buttons)
 
-        # Вкладка 4: Workflows
-        self.workflow_manager_widget = WorkflowManagerWidget(self.logger)
-        self.tab_widget.addTab(self.workflow_manager_widget, "🔄 Workflows")
+        # 2. Вкладка аудита действий
+        audit_tab = QWidget()
+        audit_layout = QVBoxLayout(audit_tab)
 
-        # Вкладка 5: Мониторинг
-        self.system_monitor_widget = SystemMonitorWidget(self.logger)
-        self.tab_widget.addTab(self.system_monitor_widget, "📈 Мониторинг")
+        self.audit_table = QTableWidget()
+        self.audit_table.setColumnCount(4)
+        self.audit_table.setHorizontalHeaderLabels([
+            "Время", "Пользователь", "Действие", "Детали"
+        ])
+        self.audit_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        audit_layout.addWidget(self.audit_table)
 
-        # Подключаем сигнал смены вкладки
-        self.tab_widget.currentChanged.connect(self._on_tab_changed)
+        # Добавляем табы
+        tabs.addTab(log_tab, "📋 Логи в реальном времени")
+        tabs.addTab(audit_tab, "👤 Аудит действий")
 
-        # Устанавливаем центральный виджет
-        self.setCentralWidget(self.tab_widget)
+        layout.addWidget(tabs)
+        return panel
 
-        # Подключаем сигналы от дашборда
-        if hasattr(self.dashboard_widget, 'run_rpa_signal'):
-            self.dashboard_widget.run_rpa_signal.connect(self._run_rpa_framework)
-        if hasattr(self.dashboard_widget, 'stop_rpa_signal'):
-            self.dashboard_widget.stop_rpa_signal.connect(self._stop_rpa_framework)
-
-    def _setup_menu(self):
-        """Настройка меню"""
+    def setup_menu(self):
+        """Создает главное меню"""
         menubar = self.menuBar()
 
-        # Меню Файл
-        file_menu = menubar.addMenu("📁 Файл")
+        # Меню File
+        file_menu = menubar.addMenu("Файл")
 
-        open_action = QAction("📂 Открыть проект", self)
-        open_action.setShortcut("Ctrl+O")
-        open_action.triggered.connect(self._open_project)
-        file_menu.addAction(open_action)
-
-        file_menu.addSeparator()
-
-        exit_action = QAction("🚪 Выход", self)
-        exit_action.setShortcut("Alt+F4")
+        exit_action = QAction("Выход", self)
         exit_action.triggered.connect(self.close)
         file_menu.addAction(exit_action)
 
-        # Меню Вид
-        view_menu = menubar.addMenu("👁️ Вид")
+        # Меню Help
+        help_menu = menubar.addMenu("Помощь")
 
-        refresh_action = QAction("🔄 Обновить", self)
-        refresh_action.setShortcut("F5")
-        refresh_action.triggered.connect(self._refresh_all)
-        view_menu.addAction(refresh_action)
-
-        # Меню Помощь
-        help_menu = menubar.addMenu("❓ Помощь")
-
-        about_action = QAction("ℹ️ О программе", self)
-        about_action.triggered.connect(self._show_about)
+        about_action = QAction("О программе", self)
+        about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
 
-    def _setup_toolbar(self):
-        """Настройка тулбара"""
-        toolbar = self.addToolBar("Панель инструментов")
-        toolbar.setMovable(False)
+    def setup_log_monitor(self):
+        """Настройка мониторинга логов из файла"""
+        self.log_timer = QTimer()
+        self.log_timer.timeout.connect(self.check_new_logs)
+        self.log_timer.start(1000)  # Проверка каждую секунду
 
-        # Кнопка запуска
-        self.run_button = QPushButton("▶️ Запустить RPA")
-        self.run_button.setToolTip("Запустить RPA Framework")
-        self.run_button.clicked.connect(self._run_rpa_framework)
-        toolbar.addWidget(self.run_button)
+        self.last_log_position = 0
 
-        # Кнопка остановки
-        self.stop_button = QPushButton("⏹️ Остановить")
-        self.stop_button.setToolTip("Остановить выполнение")
-        self.stop_button.setEnabled(False)
-        self.stop_button.clicked.connect(self._stop_rpa_framework)
-        toolbar.addWidget(self.stop_button)
-
-        toolbar.addSeparator()
-
-        # Кнопка обновления логов
-        refresh_logs_button = QPushButton("🔄 Обновить логи")
-        refresh_logs_button.setToolTip("Обновить просмотр логов")
-        refresh_logs_button.clicked.connect(self._refresh_logs)
-        toolbar.addWidget(refresh_logs_button)
-
-    def _setup_statusbar(self):
-        """Настройка статусбара"""
-        self.statusBar().showMessage("Готов к работе")
-
-        # Добавляем виджеты в статусбар
-        self.status_label = QLabel("🟢 Система готова")
-        self.statusBar().addPermanentWidget(self.status_label)
-
-        self.time_label = QLabel("")
-        self.statusBar().addPermanentWidget(self.time_label)
-
-    def _setup_timers(self):
-        """Настройка таймеров"""
-        # Таймер для обновления времени
-        self.time_timer = QTimer()
-        self.time_timer.timeout.connect(self._update_time)
-        self.time_timer.start(1000)
-
-    def _apply_styles(self):
-        """Применение стилей"""
-        self.setStyleSheet("""
-            QMainWindow {
-                background-color: #f0f0f0;
-            }
-            QTabWidget::pane {
-                border: 1px solid #cccccc;
-                background-color: white;
-            }
-            QTabBar::tab {
-                padding: 8px 16px;
-                margin-right: 2px;
-                background-color: #e0e0e0;
-                border: 1px solid #cccccc;
-                border-bottom: none;
-            }
-            QTabBar::tab:selected {
-                background-color: white;
-                border-bottom: 2px solid #0078d7;
-            }
-            QPushButton {
-                padding: 6px 12px;
-                border: 1px solid #cccccc;
-                border-radius: 4px;
-                background-color: #f8f8f8;
-            }
-            QPushButton:hover {
-                background-color: #e8e8e8;
-            }
-            QLabel {
-                font-size: 12px;
-            }
-        """)
-
-    def _update_time(self):
-        """Обновление времени в статусбаре"""
-        current_time = datetime.now().strftime("%d.%m.%Y %H:%M:%S")
-        self.time_label.setText(f"🕒 {current_time}")
-
-    def _run_rpa_framework(self):
-        """Запуск RPA Framework"""
+    def check_new_logs(self):
+        """Проверяет новые записи в лог-файле"""
         try:
-            if AUDIT_ENABLED:
-                audit_logger.log_action(
-                    action_type=ActionType.WORKFLOW_RUN,
-                    module="MainWindow",
-                    details="Запуск RPA Framework из GUI",
-                    session_id=self.session_id
-                )
+            log_file = 'var/logs/rpa_gui.log'
+            if os.path.exists(log_file):
+                with open(log_file, 'r', encoding='utf-8') as f:
+                    f.seek(self.last_log_position)
+                    new_logs = f.readlines()
+                    self.last_log_position = f.tell()
 
-            self.logger.info("Запуск RPA Framework из GUI", "RPA_GUI")
-            self.run_button.setEnabled(False)
-            self.stop_button.setEnabled(True)
-            self.status_label.setText("🟡 Выполняется...")
-
-            QTimer.singleShot(2000, self._on_rpa_completed)
-
+                    for log_line in new_logs:
+                        self.parse_and_display_log(log_line)
         except Exception as e:
-            if AUDIT_ENABLED:
-                audit_logger.log_action(
-                    action_type=ActionType.ERROR,
-                    module="MainWindow",
-                    details=f"Ошибка запуска RPA: {str(e)}",
-                    session_id=self.session_id
-                )
-            self.logger.error(f"Ошибка запуска RPA: {str(e)}", "RPA_GUI")
-            QMessageBox.critical(self, "Ошибка запуска", str(e))
+            print(f"Ошибка чтения логов: {e}")
 
-    def _stop_rpa_framework(self):
-        """Остановка RPA Framework"""
+    def parse_and_display_log(self, log_line):
+        """Парсит и отображает запись лога"""
         try:
-            if AUDIT_ENABLED:
-                audit_logger.log_action(
-                    action_type=ActionType.WORKFLOW_STOP,
-                    module="MainWindow",
-                    details="Остановка RPA Framework из GUI",
-                    session_id=self.session_id
-                )
+            # Парсим формат: "2024-02-02 10:30:00 - INFO - сообщение"
+            if ' - ' in log_line:
+                parts = log_line.strip().split(' - ', 3)
+                if len(parts) >= 3:
+                    timestamp, level, message = parts[0], parts[1], parts[2]
+                    if self.log_widget:
+                        self.log_widget.add_log(level, message)
 
-            self.logger.info("Остановка RPA Framework из GUI", "RPA_GUI")
-            self.run_button.setEnabled(True)
-            self.stop_button.setEnabled(False)
-            self.status_label.setText("🟢 Остановлено")
-
+                        # Если это действие пользователя, добавляем в таблицу аудита
+                        if '[USER ACTION]' in message:
+                            self.add_audit_entry(message)
         except Exception as e:
-            if AUDIT_ENABLED:
-                audit_logger.log_action(
-                    action_type=ActionType.ERROR,
-                    module="MainWindow",
-                    details=f"Ошибка остановки RPA: {str(e)}",
-                    session_id=self.session_id
-                )
-            self.logger.error(f"Ошибка остановки RPA: {str(e)}", "RPA_GUI")
-            QMessageBox.critical(self, "Ошибка остановки", str(e))
+            print(f"Ошибка парсинга лога: {e}")
 
-    def _on_rpa_completed(self):
-        """Вызывается при завершении RPA"""
-        self.run_button.setEnabled(True)
-        self.stop_button.setEnabled(False)
-        self.status_label.setText("🟢 Завершено успешно")
-        self.logger.info("RPA Framework завершил работу", "RPA_GUI")
+    def add_audit_entry(self, message):
+        """Добавляет запись в таблицу аудита"""
+        try:
+            # Извлекаем данные из сообщения
+            if '[USER ACTION]' in message:
+                action_part = message.split('[USER ACTION] ')[1]
+                action_parts = action_part.split(': ', 1)
 
-    def _on_tab_changed(self, index):
-        """Обработка смены вкладки"""
-        if AUDIT_ENABLED:
-            tab_name = self.tab_widget.tabText(index)
-            audit_logger.log_action(
-                action_type=ActionType.TAB_CHANGE,
-                module="MainWindow",
-                details=f"Переключение на вкладку: {tab_name}",
-                session_id=self.session_id
-            )
+                if len(action_parts) == 2:
+                    action, details = action_parts
 
-    def _refresh_logs(self):
-        """Обновление логов"""
-        if hasattr(self.log_viewer_widget, 'refresh_logs'):
-            self.log_viewer_widget.refresh_logs()
+                    row = self.audit_table.rowCount()
+                    self.audit_table.insertRow(row)
 
-    def _open_project(self):
-        """Открытие проекта"""
-        if AUDIT_ENABLED:
-            audit_logger.log_action(
-                action_type=ActionType.INFO,
-                module="MainWindow",
-                details="Открытие диалога выбора проекта",
-                session_id=self.session_id
-            )
+                    current_time = datetime.now().strftime("%H:%M:%S")
 
-        QMessageBox.information(self, "Открыть проект", "Функция в разработке")
+                    self.audit_table.setItem(row, 0, QTableWidgetItem(current_time))
+                    self.audit_table.setItem(row, 1, QTableWidgetItem("Пользователь"))
+                    self.audit_table.setItem(row, 2, QTableWidgetItem(action))
+                    self.audit_table.setItem(row, 3, QTableWidgetItem(details))
+        except Exception as e:
+            print(f"Ошибка добавления аудита: {e}")
 
-    def _refresh_all(self):
-        """Обновление всех виджетов"""
-        if hasattr(self.log_viewer_widget, 'refresh_logs'):
-            self.log_viewer_widget.refresh_logs()
-        if hasattr(self.system_monitor_widget, 'refresh_stats'):
-            self.system_monitor_widget.refresh_stats()
+    def run_workflow(self, workflow_id):
+        """Запуск RPA workflow"""
+        if self.worker_thread and self.worker_thread.isRunning():
+            QMessageBox.warning(self, "Внимание", "Дождитесь завершения текущей задачи")
+            return
 
-        self.statusBar().showMessage("Все виджеты обновлены", 2000)
+        logger.info(f"Пользователь запустил workflow: {workflow_id}",
+                    user_action=f"Запуск {workflow_id}")
 
-    def _show_about(self):
+        self.status_bar.showMessage(f"Выполнение {workflow_id}...")
+
+        # Запуск в отдельном потоке
+        self.worker_thread = WorkerThread(workflow_id)
+        self.worker_thread.finished.connect(self.on_workflow_finished)
+        self.worker_thread.start()
+
+    def on_workflow_finished(self, message, success):
+        """Обработчик завершения workflow"""
+        if success:
+            self.status_bar.showMessage("Готов к работе")
+            QMessageBox.information(self, "Успех", message)
+        else:
+            self.status_bar.showMessage("Ошибка выполнения")
+            QMessageBox.critical(self, "Ошибка", message)
+
+        logger.info(f"Workflow завершен: {message}")
+
+    def open_settings(self):
+        """Открыть настройки"""
+        logger.info("Открытие настроек", user_action="Открыть настройки")
+        QMessageBox.information(self, "Настройки", "Раздел настроек в разработке")
+
+    def open_monitoring(self):
+        """Открыть мониторинг"""
+        logger.info("Открытие мониторинга", user_action="Открыть мониторинг")
+
+    def clear_logs(self):
+        """Очистить логи"""
+        if self.log_widget:
+            self.log_widget.clear()
+            logger.info("Логи очищены", user_action="Очистка логов")
+
+    def export_logs(self):
+        """Экспорт логов"""
+        file_name, _ = QFileDialog.getSaveFileName(
+            self, "Экспорт логов", "", "Log Files (*.log);;All Files (*)"
+        )
+        if file_name:
+            try:
+                with open('var/logs/rpa_gui.log', 'r') as src, open(file_name, 'w') as dst:
+                    dst.write(src.read())
+                logger.info(f"Логи экспортированы в {file_name}", user_action="Экспорт логов")
+                QMessageBox.information(self, "Успех", f"Логи экспортированы в:\n{file_name}")
+            except Exception as e:
+                logger.info(f"Ошибка экспорта логов: {e}")
+                QMessageBox.critical(self, "Ошибка", f"Ошибка экспорта: {e}")
+
+    def toggle_log_pause(self):
+        """Пауза/продолжение обновления логов"""
+        if self.log_timer.isActive():
+            self.log_timer.stop()
+            self.status_bar.showMessage("Обновление логов приостановлено")
+        else:
+            self.log_timer.start(1000)
+            self.status_bar.showMessage("Обновление логов возобновлено")
+
+    def show_about(self):
         """Показать информацию о программе"""
-        about_text = f"""
-        <h2>RPA Framework v{self.config.version}</h2>
-        <p><b>Швейцарский нож для автоматизации</b></p>
-        <p>Профессиональная платформа для Robotic Process Automation</p>
+        about_text = """
+        <h2>RPA Framework</h2>
+        <p>Версия 2.0 (Professional Edition)</p>
+        <p>PyQt6 GUI с системой аудита и логирования</p>
+        <p>Clean Architecture</p>
         <hr>
-        <p><b>Возможности:</b></p>
-        <ul>
-            <li>Автоматизация приложений Windows</li>
-            <li>Гибкая система логирования</li>
-            <li>Профили конфигурации</li>
-            <li>Управление workflows</li>
-            <li>Мониторинг системы</li>
-        </ul>
-        <hr>
-        <p>© 2024 RPA Framework Team</p>
+        <p>© 2024 RPA Development Team</p>
         """
         QMessageBox.about(self, "О программе", about_text)
 
     def closeEvent(self, event):
-        """Обработка закрытия окна"""
-        if AUDIT_ENABLED:
-            audit_logger.log_action(
-                action_type=ActionType.LOGOUT,
-                module="MainWindow",
-                details="Закрытие GUI",
-                session_id=self.session_id
+        """Обработчик закрытия окна"""
+        logger.info("Закрытие приложения", user_action="Выход из программы")
+
+        if self.worker_thread and self.worker_thread.isRunning():
+            reply = QMessageBox.question(
+                self, 'Внимание',
+                'Задача выполняется. Завершить приложение?',
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
             )
 
-        reply = QMessageBox.question(
-            self, "Подтверждение выхода",
-            "Вы уверены, что хотите выйти?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
-        )
-
-        if reply == QMessageBox.Yes:
-            self.logger.info("GUI закрыт", "RPA_GUI")
-            event.accept()
+            if reply == QMessageBox.StandardButton.Yes:
+                self.worker_thread.terminate()
+                event.accept()
+            else:
+                event.ignore()
         else:
-            event.ignore()
+            event.accept()
 
 
 def main():
-    """Точка входа GUI"""
+    """Точка входа GUI приложения"""
     app = QApplication(sys.argv)
-    app.setApplicationName("RPA Framework")
-    app.setOrganizationName("RPA Team")
+
+    # Устанавливаем стиль
+    app.setStyle('Fusion')
 
     window = RPAMainWindow()
     window.show()
 
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
